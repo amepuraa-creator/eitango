@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>重要語句 単語帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly study companion, quick and focused
+   IDEA: the school word-check sheet, answered in red pen
+   PICTURE: one large card on ruled paper; the answer appears in red handwriting
+   COLOUR and TYPE: white paper, dark ink, red pen accent; Zen Kaku Gothic + Klee One for answers
+   LAYOUT: one centred column: settings strip, card, controls */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#15161a);--paper:light-dark(#ffffff,#1f2126);--ink:light-dark(#1c1d21,#ecebe6);--sub:light-dark(#6b6c72,#a3a4ab);--line:light-dark(#dfe3ea,#2f323a);--red:light-dark(#d2302a,#ff6b5e);--redbg:light-dark(#fdecea,#3a1f1d);--ok:light-dark(#1f7a4d,#5fd39a);--okbg:light-dark(#e6f4ec,#163024)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;line-height:1.2;margin:0 0 14px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.lbl{font-size:13px;color:var(--sub);width:100%;margin-top:4px}
+.chip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--red);color:var(--red);background:var(--redbg);font-weight:700}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:14px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.card{position:relative;background:var(--paper);border-radius:14px;margin:12px 0;padding:22px 20px 26px;min-height:250px;box-shadow:0 1px 0 var(--line),0 8px 24px -12px rgba(0,0,0,.25);background-image:repeating-linear-gradient(transparent 0 39px,var(--line) 39px 40px);background-position:0 18px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:default}
+.dir{position:absolute;top:12px;left:14px;font-size:12px;color:var(--sub);background:var(--paper);padding:0 4px}
+.cat{position:absolute;top:12px;right:14px;font-size:12px;color:var(--sub);background:var(--paper);padding:0 4px}
+.q{font-size:clamp(30px,9vw,42px);font-weight:700;line-height:1.15;background:var(--paper);align-self:center;padding:0 6px}
+.hint{font-size:14px;color:var(--sub);margin-top:6px}
+.ans{font-family:"Klee One",cursive;color:var(--red);font-size:clamp(26px,7vw,34px);margin-top:16px;min-height:44px;background:var(--paper);align-self:center;padding:0 6px}
+.tap{font-size:13px;color:var(--sub);margin-top:10px}
+.choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.choice{min-height:56px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;font:inherit;font-size:17px;padding:8px;cursor:pointer}
+.choice.right{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
+.choice.wrong{border-color:var(--red);background:var(--redbg);color:var(--red)}
+.act{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;min-height:52px;border-radius:12px;border:0;font:inherit;font-size:16px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--paper)}
+.btn.o{background:var(--ok);color:#fff}.btn.x{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.res{background:var(--paper);border-radius:14px;padding:22px 20px;margin-top:12px}
+.big{font-size:52px;font-weight:700;line-height:1.05;color:var(--red)}
+.res ul{list-style:none;padding:0;margin:12px 0 0}
+.res li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.res li b{font-weight:700}.res li span{color:var(--red);font-family:"Klee One",cursive;text-align:right}
+.note{font-size:13px;color:var(--sub);margin-top:18px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>重要語句チェック 単語帳</h1>
+<div class="row" id="cats"><span class="lbl">範囲</span></div>
+<div class="row" id="modes"><span class="lbl">出題形式</span></div>
+<div class="row" id="dirs"><span class="lbl">出題方向</span></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="meta"><span id="count"></span><span id="score"></span></div>
+<div id="stage"></div>
+<p class="note">p.222 の58語から出題。英→日と日→英がランダムに出ます。</p>
+</main>
+<script>
+{
+const W=[
+["名詞","friend","友達"],["名詞","family","家族"],["名詞","library","図書館"],["名詞","country","国"],["名詞","station","駅"],["名詞","movie","映画"],["名詞","hour","時間"],["名詞","question","質問"],["名詞","season","季節"],["名詞","weather","天気"],["名詞","bread","パン"],["名詞","homework","宿題"],["名詞","science","科学"],["名詞","parent","親"],["名詞","singer","歌手"],["名詞","museum","博物館"],["名詞","classroom","教室"],["名詞","vacation","休暇"],["名詞","information","情報"],["名詞","language","言語"],
+["動詞","write","〜を書く"],["動詞","visit","〜を訪れる"],["動詞","work","働く"],["動詞","want","〜がほしい"],["動詞","clean","〜を掃除する"],["動詞","enjoy","〜を楽しむ"],["動詞","join","〜に加わる"],["動詞","dance","踊る"],["動詞","find","〜を見つける"],["動詞","teach","〜を教える"],["動詞","practice","〜を練習する"],["動詞","need","〜を必要とする"],["動詞","become","〜になる"],["動詞","give","〜を与える"],["動詞","carry","〜を運ぶ"],["動詞","finish","〜を終える"],["動詞","learn","〜を学ぶ"],["動詞","understand","〜を理解する"],["動詞","rain","雨が降る"],["動詞","forget","〜を忘れる"],
+["形容詞・副詞","busy","忙しい"],["形容詞・副詞","beautiful","美しい"],["形容詞・副詞","important","重要な"],["形容詞・副詞","popular","人気のある"],["形容詞・副詞","sad","悲しい"],["形容詞・副詞","exciting","わくわくさせる"],["形容詞・副詞","cloudy","くもっている"],["形容詞・副詞","favorite","お気に入りの"],["形容詞・副詞","tired","疲れた"],["形容詞・副詞","sick","病気の"],["形容詞・副詞","early","(時間が)早く"],["形容詞・副詞","usually","たいてい"],["形容詞・副詞","careful","注意深い"],["形容詞・副詞","sometimes","ときどき"],["形容詞・副詞","heavy","重い"],["形容詞・副詞","surprised","驚いた"],["形容詞・副詞","famous","有名な"],["形容詞・副詞","useful","役に立つ"]
+].map(([c,en,ja],i)=>({i,c,en,ja}));
+const S={cat:"すべて",mode:"4択",dir:"ランダム"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("tango-set")||"{}"))}catch(e){}
+const opts={cats:["cat",["すべて","名詞","動詞","形容詞・副詞"]],modes:["mode",["4択","カード"]],dirs:["dir",["ランダム","英→日","日→英"]]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let deck=[],pos=0,right=0,miss=[],cur=null,done=false;
+function drawOpts(){for(const id in opts){const[k,list]=opts[id];const el=$(id);el.querySelectorAll(".chip").forEach(b=>b.remove());list.forEach(v=>{const b=document.createElement("button");b.className="chip";b.textContent=v;b.setAttribute("aria-pressed",S[k]===v);b.onclick=()=>{S[k]=v;try{localStorage.setItem("tango-set",JSON.stringify(S))}catch(e){}drawOpts();start()};el.appendChild(b)})}}
+function start(list){const pool=list||W.filter(w=>S.cat==="すべて"||w.c===S.cat);deck=shuf(pool);pos=0;right=0;miss=[];next()}
+function pickDir(){return S.dir==="ランダム"?(Math.random()<.5?"ej":"je"):S.dir==="英→日"?"ej":"je"}
+function meta(){$("prog").style.width=(pos/deck.length*100)+"%";$("count").textContent=Math.min(pos+1,deck.length)+" / "+deck.length;$("score").textContent="正解 "+right}
+function next(){if(pos>=deck.length)return result();const w=deck[pos],d=pickDir();cur={w,d};done=false;meta();
+const q=d==="ej"?w.en:w.ja,a=d==="ej"?w.ja:w.en,label=d==="ej"?"英語 → 日本語":"日本語 → 英語";
+const hint=d==="je"?'<div class="hint">'+esc(w.en[0])+' で始まる</div>':"";
+let h='<div class="card" id="card"><span class="dir">'+label+'</span><span class="cat">'+esc(w.c)+'</span><div class="q">'+esc(q)+'</div>'+hint+'<div class="ans" id="ans"></div>';
+if(S.mode==="カード"){h+='<div class="tap" id="tap">カードをタップして答えを見る</div></div><div class="act" id="act"><button class="btn ghost" id="show">答えを見る</button></div>';}
+else{const pool=W.filter(x=>x.c===w.c&&x.i!==w.i);const ch=shuf([w,...shuf(pool).slice(0,3)]);h+='</div><div class="choices">'+ch.map(x=>'<button class="choice" data-i="'+x.i+'">'+esc(d==="ej"?x.ja:x.en)+'</button>').join("")+'</div><div class="act" id="act"></div>';}
+$("stage").innerHTML=h;
+if(S.mode==="カード"){$("card").onclick=reveal;$("show").onclick=reveal}
+else document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>choose(b));
+cur.a=a}
+function reveal(){if(done)return;done=true;$("ans").textContent=cur.a;const t=$("tap");if(t)t.remove();
+$("act").innerHTML='<button class="btn x" id="ng">✕ まちがえた</button><button class="btn o" id="okb">○ 正解</button>';
+$("ng").onclick=()=>mark(false);$("okb").onclick=()=>mark(true)}
+function choose(b){if(done)return;done=true;const ok=+b.dataset.i===cur.w.i;
+document.querySelectorAll(".choice").forEach(x=>{if(+x.dataset.i===cur.w.i)x.classList.add("right");x.disabled=true});
+if(!ok)b.classList.add("wrong");if(ok)right++;else miss.push(cur.w);$("ans").textContent=cur.a;meta();
+$("act").innerHTML='<button class="btn" id="nx">次へ</button>';$("nx").onclick=()=>{pos++;next()};$("nx").focus()}
+function mark(ok){if(ok)right++;else miss.push(cur.w);pos++;next()}
+function result(){$("prog").style.width="100%";$("count").textContent=deck.length+" / "+deck.length;$("score").textContent="正解 "+right;
+const pct=Math.round(right/deck.length*100);
+let h='<div class="res"><div class="big">'+right+' / '+deck.length+'</div><div>正答率 '+pct+'%'+(miss.length?'':' — 全問正解!')+'</div>';
+if(miss.length)h+='<ul>'+miss.map(w=>'<li><b>'+esc(w.en)+'</b><span>'+esc(w.ja)+'</span></li>').join("")+'</ul>';
+h+='</div><div class="act">'+(miss.length?'<button class="btn x" id="retry">間違えた'+miss.length+'語だけ</button>':'')+'<button class="btn" id="again">最初から</button></div>';
+$("stage").innerHTML=h;const m=miss.slice();if(m.length)$("retry").onclick=()=>start(m);$("again").onclick=()=>start()}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){if(S.mode==="カード"&&!done&&$("card")){e.preventDefault();reveal()}else if($("nx")){e.preventDefault();$("nx").click()}}});
+drawOpts();start();
+}
+</script>
+</body>
+</html>
