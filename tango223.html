@@ -20,10 +20,12 @@ h1{font-size:22px;line-height:1.2;margin:0 0 14px}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .bar{height:6px;background:var(--line);border-radius:3px;margin:14px 0 6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--red);width:0;transition:width .25s}
+#tfill{background:var(--ok);transition:none}
 .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
 .card{position:relative;background:var(--paper);border-radius:14px;margin:12px 0;padding:44px 20px 26px;min-height:240px;box-shadow:0 8px 24px -12px rgba(0,0,0,.25);display:flex;flex-direction:column;justify-content:center;text-align:center}
 .tag{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
 .q{font-size:clamp(28px,8vw,40px);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.rd{font-size:14px;color:var(--sub);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;font-weight:500;margin-bottom:2px}
 .ans{font-family:"Klee One",cursive;color:var(--red);font-size:clamp(26px,7vw,34px);margin-top:16px;min-height:44px;overflow-wrap:anywhere}
 .tap{font-size:13px;color:var(--sub);margin-top:10px}
 .choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -48,10 +50,12 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <div class="row" id="cats"><span class="lbl">範囲</span></div>
 <div class="row" id="modes"><span class="lbl">出題形式</span></div>
 <div class="row" id="dirs"><span class="lbl">出題方向</span></div>
+<div class="row" id="times"><span class="lbl">制限時間(1問ごと)</span></div>
 <div class="bar"><i id="prog"></i></div>
 <div class="meta"><span id="count"></span><span id="score"></span></div>
+<div class="bar" id="tbar" hidden><i id="tfill"></i></div>
 <div id="stage"></div>
-<p class="note">過去形・ing形・複数形・重要表現の46問。順方向と逆方向がランダムに出ます。</p>
+<p class="note">過去形・ing形・複数形・重要表現の46問。順方向と日本語→英語がランダムに出ます。記録はこの端末のブラウザに保存されます。</p>
 </main>
 <script>
 (function(){
@@ -64,46 +68,61 @@ var D={
 var L={"過去形":["過去形は?","原形は?"],"ing形":["ing形は?","原形は?"],"複数形":["複数形は?","単数形は?"],"重要表現":["日本語の意味は?","英語で言うと?"]};
 var J={"study":"勉強する","stop":"止まる","go":"行く","read":"読む","take":"取る","buy":"買う","have":"持つ","say":"言う","send":"送る","give":"与える","get":"得る","speak":"話す","eat":"食べる","hear":"聞く","run":"走る","sit":"座る","die":"死ぬ","use":"使う","swim":"泳ぐ","house":"家","dish":"皿","city":"都市","child":"子ども","leaf":"葉","box":"箱","man":"男の人","fish":"魚","tooth":"歯","foot":"足"};
 var W=[];Object.keys(D).forEach(function(c){D[c].forEach(function(p){W.push({c:c,a:p[0],b:p[1],j:c==="重要表現"?p[1]:J[p[0]],i:W.length})})});
-var S={cat:"すべて",mode:"4択",dir:"ランダム"};
+var S={cat:"すべて",mode:"4択",dir:"ランダム",time:"なし"};
 try{Object.assign(S,JSON.parse(localStorage.getItem("tango223")||"{}"))}catch(e){}
-var opts={cats:["cat",["すべて"].concat(Object.keys(D))],modes:["mode",["4択","カード"]],dirs:["dir",["ランダム","順方向","日本語→英語"]]};
+var opts={cats:["cat",["すべて"].concat(Object.keys(D))],modes:["mode",["4択","カード"]],dirs:["dir",["ランダム","順方向","日本語→英語"]],times:["time",["なし","3秒","5秒","10秒"]]};
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 var deck=[],pos=0,right=0,miss=[],cur=null,done=false,ch=[];
-function drawOpts(){Object.keys(opts).forEach(function(id){var k=opts[id][0],list=opts[id][1],el=$(id);el.querySelectorAll(".chip").forEach(function(b){b.remove()});list.forEach(function(v){var b=document.createElement("button");b.className="chip";b.textContent=v;b.setAttribute("aria-pressed",S[k]===v);b.onclick=function(){S[k]=v;try{localStorage.setItem("tango223",JSON.stringify(S))}catch(e){}drawOpts();start()};el.appendChild(b)})})}
-function start(list){var pool=list||W.filter(function(w){return S.cat==="すべて"||w.c===S.cat});deck=shuf(pool);pos=0;right=0;miss=[];next()}
+function drawOpts(){Object.keys(opts).forEach(function(id){var k=opts[id][0],list=opts[id][1],el=$(id);el.querySelectorAll(".chip").forEach(function(b){b.remove()});list.forEach(function(v){var b=document.createElement("button");b.className="chip";b.textContent=v;b.setAttribute("aria-pressed",S[k]===v);b.onclick=function(){S[k]=v;try{localStorage.setItem("tango223",JSON.stringify(S))}catch(e){}drawOpts();home()};el.appendChild(b)})})}
+function start(list){isRetry=!!list;saved=false;var pool=list||W.filter(function(w){return S.cat==="すべて"||w.c===S.cat});deck=shuf(pool);pos=0;right=0;miss=[];next()}
 function pickDir(){return S.dir==="ランダム"?(Math.random()<.5?0:2):S.dir==="順方向"?0:2}
 function meta(){$("prog").style.width=(pos/deck.length*100)+"%";$("count").textContent=Math.min(pos+1,deck.length)+" / "+deck.length;$("score").textContent="正解 "+right}
-function next(){if(pos>=deck.length)return result();var w=deck[pos],d=pickDir();done=false;meta();
+function next(){stopT();if(pos>=deck.length)return result();var w=deck[pos],d=pickDir();done=false;meta();
 if(d===2&&w.c==="重要表現")d=1;var q,a,k,lab,sub="";
 if(d===2){q=w.j;if(Math.random()<.5){a=w.a;k="a";lab="日本語 → 英語 (原形)"}else{a=w.b;k="b";lab="日本語 → 英語";sub=w.c+"で"}}
 else{q=d?w.b:w.a;a=d?w.a:w.b;k=d?"a":"b";lab=L[w.c][d]}
-cur={w:w,d:d,a:a};
-var h='<div class="card" id="card"><div class="tag"><span>'+esc(lab)+'</span><span>'+esc(w.c)+'</span></div><div class="q">'+esc(q)+'</div>'+(sub?'<div class="tap">'+esc(sub)+'</div>':'')+'<div class="ans" id="ans"></div>';
+cur={w:w,d:d,a:a,r:(d===0&&w.c==="重要表現")?"":rdg(w,k,a)};
+var h='<div class="card" id="card"><div class="tag"><span>'+esc(lab)+'</span><span>'+esc(w.c)+'</span></div>'+(d===0&&rdg(w,"a",q)?'<div class="rd">'+esc(rdg(w,"a",q))+'</div>':'')+'<div class="q">'+esc(q)+'</div>'+(sub?'<div class="tap">'+esc(sub)+'</div>':'')+'<div class="ans" id="ans"></div>';
 if(S.mode==="カード"){h+='<div class="tap" id="tap">カードをタップして答えを見る</div></div><div class="act" id="act"><button class="btn ghost" id="show">答えを見る</button></div>'}
 else{var texts=[];W.filter(function(x){return x.c===w.c}).forEach(function(x){var t=x[k];if(t!==a&&texts.indexOf(t)<0)texts.push(t)});
 ch=shuf([a].concat(shuf(texts).slice(0,3)));
 h+='</div><div class="choices">'+ch.map(function(t,k){return'<button class="choice" data-k="'+k+'">'+esc(t)+'</button>'}).join("")+'</div><div class="act" id="act"></div>'}
 $("stage").innerHTML=h;
 if(S.mode==="カード"){$("card").onclick=reveal;$("show").onclick=reveal}
-else document.querySelectorAll(".choice").forEach(function(b){b.onclick=function(){choose(b)}})}
-function reveal(){if(done)return;done=true;$("ans").textContent=cur.a;var t=$("tap");if(t)t.remove();
+else document.querySelectorAll(".choice").forEach(function(b){b.onclick=function(){choose(b)}});startT()}
+var timer=null;
+function secs(){return S.time==="なし"?0:parseInt(S.time,10)}
+function stopT(){if(timer){clearInterval(timer);timer=null}$("tbar").hidden=true}
+function startT(){stopT();var s=secs();if(!s)return;$("tbar").hidden=false;var f=$("tfill"),t0=Date.now();f.style.width="100%";timer=setInterval(function(){var left=s-(Date.now()-t0)/1000;if(left<=0){stopT();timeout();return}f.style.width=(left/s*100)+"%"},100)}
+function timeout(){if(done)return;done=true;miss.push(cur.w);document.querySelectorAll(".choice").forEach(function(x){if(ch[+x.dataset.k]===cur.a)x.classList.add("right");x.disabled=true});setAns();var t=$("tap");if(t)t.remove();$("act").innerHTML='<button class="btn x" id="nx">時間切れ — 次へ</button>';$("nx").onclick=function(){pos++;next()};$("nx").focus()}
+function reveal(){if(done)return;done=true;stopT();setAns();var t=$("tap");if(t)t.remove();
 $("act").innerHTML='<button class="btn x" id="ng">✕ まちがえた</button><button class="btn o" id="okb">○ 正解</button>';
 $("ng").onclick=function(){mark(false)};$("okb").onclick=function(){mark(true)}}
-function choose(b){if(done)return;done=true;var ok=ch[+b.dataset.k]===cur.a;
+function choose(b){if(done)return;done=true;stopT();var ok=ch[+b.dataset.k]===cur.a;
 document.querySelectorAll(".choice").forEach(function(x){if(ch[+x.dataset.k]===cur.a)x.classList.add("right");x.disabled=true});
-if(!ok)b.classList.add("wrong");if(ok)right++;else miss.push(cur.w);$("ans").textContent=cur.a;meta();
+if(!ok)b.classList.add("wrong");if(ok)right++;else miss.push(cur.w);setAns();meta();
 $("act").innerHTML='<button class="btn" id="nx">次へ</button>';$("nx").onclick=function(){pos++;next()};$("nx").focus()}
 function mark(ok){if(ok)right++;else miss.push(cur.w);pos++;next()}
-function result(){$("prog").style.width="100%";$("count").textContent=deck.length+" / "+deck.length;$("score").textContent="正解 "+right;
+var R={"study":"スタディ","stop":"ストップ","go":"ゴー","read":"リード","take":"テイク","buy":"バイ","have":"ハヴ","say":"セイ","send":"センド","give":"ギヴ","get":"ゲット","speak":"スピーク","eat":"イート","hear":"ヒア","studied":"スタディド","stopped":"ストップト","went":"ウェント","took":"トゥック","bought":"ボート","had":"ハッド","said":"セッド","sent":"セント","gave":"ゲイヴ","got":"ガット","spoke":"スポウク","ate":"エイト","heard":"ハード","run":"ラン","sit":"スィット","die":"ダイ","use":"ユーズ","swim":"スウィム","taking":"テイキング","running":"ラニング","sitting":"スィッティング","dying":"ダイイング","using":"ユーズィング","swimming":"スウィミング","house":"ハウス","houses":"ハウジズ","dish":"ディッシュ","dishes":"ディッシェズ","city":"スィティ","cities":"スィティズ","child":"チャイルド","children":"チルドレン","leaf":"リーフ","leaves":"リーヴズ","box":"ボックス","boxes":"ボクセズ","man":"マン","men":"メン","fish":"フィッシュ","tooth":"トゥース","teeth":"ティース","foot":"フット","feet":"フィート","listen to ~":"リスン トゥ","look at ~":"ルック アット","get to ~ (= arrive at ~)":"ゲット トゥ (= アライヴ アット)","look for ~":"ルック フォー","help ~ with ...":"ヘルプ ウィズ","take care of ~":"テイク ケア オヴ","look forward to ~":"ルック フォーワード トゥ","be good at ~":"ビー グッド アット","be interested in ~":"ビー インタレスティッド イン","How about ~?":"ハウ アバウト","in the future":"イン ザ フューチャー","in front of ~":"イン フロント オヴ","for example":"フォー イグザンプル","such as ~":"サッチ アズ","because of ~":"ビコーズ オヴ","each other":"イーチ アザー"};
+function rdg(w,f,t){if(w.c==="過去形"&&f==="b"&&t==="read")return"レッド";return R[t]||""}
+function setAns(){$("ans").innerHTML=(cur.r?'<div class="rd">'+esc(cur.r)+'</div>':'')+esc(cur.a)}
+var isRetry=false,saved=false;
+function getLog(){try{return JSON.parse(localStorage.getItem("tango223log")||"[]")}catch(e){return[]}}
+function saveLog(r){try{var a=getLog();a.unshift(r);localStorage.setItem("tango223log",JSON.stringify(a.slice(0,50)))}catch(e){}}
+function fmt(t){var d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2)}
+function histHTML(n){var all=getLog();if(!all.length)return'<p>まだ記録がありません。</p>';var best=0;all.forEach(function(x){best=Math.max(best,x.r/x.n)});return'<div>最高 '+Math.round(best*100)+'%</div><ul>'+all.slice(0,n).map(function(x,i){return'<li><b>'+(all.length-i)+'回目</b><span>'+x.r+' / '+x.n+' ('+Math.round(x.r/x.n*100)+'%)<br>'+esc(x.lab)+'</span></li>'}).join("")+'</ul>'}
+function home(){stopT();deck=[];pos=0;right=0;miss=[];done=false;var n=W.filter(function(w){return S.cat==="すべて"||w.c===S.cat}).length;$("prog").style.width="0";$("count").textContent=n+"問";$("score").textContent="";$("stage").innerHTML='<div class="res" style="text-align:center"><div class="big" style="font-size:34px">'+esc(S.cat)+'</div><div>'+n+'問 ・ '+esc(S.mode)+' ・ 制限時間 '+esc(S.time)+'</div></div><div class="act"><button class="btn o" id="go">スタート</button></div><div class="act"><button class="btn ghost" id="hbtn">記録を見る</button></div>';$("go").onclick=function(){start()};$("hbtn").onclick=showHist}
+function showHist(){stopT();$("stage").innerHTML='<div class="res"><div style="font-size:24px;font-weight:700">記録</div>'+histHTML(20)+'</div><div class="act"><button class="btn ghost" id="hclr">記録を消す</button><button class="btn" id="hback">もどる</button></div>';$("hback").onclick=function(){home()};$("hclr").onclick=function(){try{localStorage.removeItem("tango223log")}catch(e){}showHist()}}
+function result(){if(!saved)saveLog({t:Date.now(),r:right,n:deck.length,lab:(isRetry?"間違い復習":S.cat)+" ・"+(S.time==="なし"?"制限なし":S.time)});saved=true;$("prog").style.width="100%";$("count").textContent=deck.length+" / "+deck.length;$("score").textContent="正解 "+right;
 var pct=Math.round(right/deck.length*100);
 var h='<div class="res"><div class="big">'+right+' / '+deck.length+'</div><div>正答率 '+pct+'%'+(miss.length?'':' — 全問正解!')+'</div>';
 if(miss.length)h+='<ul>'+miss.map(function(w){return'<li><b>'+esc(w.a)+'</b><span>'+esc(w.b)+'</span></li>'}).join("")+'</ul>';
-h+='</div><div class="act">'+(miss.length?'<button class="btn x" id="retry">間違えた'+miss.length+'問だけ</button>':'')+'<button class="btn" id="again">最初から</button></div>';
-$("stage").innerHTML=h;var m=miss.slice();if(m.length)$("retry").onclick=function(){start(m)};$("again").onclick=function(){start()}}
+h+='<div style="margin-top:14px;font-weight:700">これまでの記録</div>'+histHTML(5)+'</div><div class="act">'+(miss.length?'<button class="btn x" id="retry">間違えた'+miss.length+'問だけ</button>':'')+'<button class="btn" id="again">最初から</button></div>';
+$("stage").innerHTML=h;var m=miss.slice();if(m.length)$("retry").onclick=function(){start(m)};$("again").onclick=function(){home()}}
 document.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){if(S.mode==="カード"&&!done&&$("card")){e.preventDefault();reveal()}else if($("nx")){e.preventDefault();$("nx").click()}}});
-drawOpts();start();
+drawOpts();home();
 })();
 </script>
 </body>
