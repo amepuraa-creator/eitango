@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>重要語句 単語帳 p.222</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3ef;--paper:#fff;--ink:#1c1d21;--sub:#6b6c72;--line:#dfe3ea;--red:#d2302a;--redbg:#fdecea;--ok:#1f7a4d;--okbg:#e6f4ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15161a;--paper:#1f2126;--ink:#ecebe6;--sub:#a3a4ab;--line:#2f323a;--red:#ff6b5e;--redbg:#3a1f1d;--ok:#5fd39a;--okbg:#163024}}
+:root[data-theme=dark]{--bg:#15161a;--paper:#1f2126;--ink:#ecebe6;--sub:#a3a4ab;--line:#2f323a;--red:#ff6b5e;--redbg:#3a1f1d;--ok:#5fd39a;--okbg:#163024}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;line-height:1.2;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.lbl{font-size:13px;color:var(--sub);width:100%;margin-top:4px}
+.chip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--red);color:var(--red);background:var(--redbg);font-weight:700}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:14px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .25s}
+#tfill{background:var(--ok);transition:none}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.card{position:relative;background:var(--paper);border-radius:14px;margin:12px 0;padding:44px 20px 26px;min-height:240px;box-shadow:0 8px 24px -12px rgba(0,0,0,.25);display:flex;flex-direction:column;justify-content:center;text-align:center}
+.tag{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+.q{font-size:clamp(28px,8vw,40px);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.rd{font-size:14px;color:var(--sub);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;font-weight:500;margin-bottom:2px}
+.ans{font-family:"Klee One",cursive;color:var(--red);font-size:clamp(26px,7vw,34px);margin-top:16px;min-height:44px;overflow-wrap:anywhere}
+.tap{font-size:13px;color:var(--sub);margin-top:10px}
+.choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.choice{min-height:56px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;font:inherit;font-size:17px;padding:8px;cursor:pointer;overflow-wrap:anywhere}
+.choice.right{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
+.choice.wrong{border-color:var(--red);background:var(--redbg);color:var(--red)}
+.act{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;min-height:52px;border-radius:12px;border:0;font:inherit;font-size:16px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--paper)}
+.btn.o{background:var(--ok);color:#fff}.btn.x{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.res{background:var(--paper);border-radius:14px;padding:22px 20px;margin-top:12px}
+.big{font-size:52px;font-weight:700;line-height:1.05;color:var(--red)}
+.res ul{list-style:none;padding:0;margin:12px 0 0}
+.res li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.res li span{color:var(--red);font-family:"Klee One",cursive;text-align:right}
+.note{font-size:13px;color:var(--sub);margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>重要語句 単語帳 p.222</h1>
+<div class="row" id="cats"><span class="lbl">範囲</span></div>
+<div class="row" id="modes"><span class="lbl">出題形式</span></div>
+<div class="row" id="dirs"><span class="lbl">出題方向</span></div>
+<div class="row" id="times"><span class="lbl">制限時間(1問ごと)</span></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="meta"><span id="count"></span><span id="score"></span></div>
+<div class="bar" id="tbar" hidden><i id="tfill"></i></div>
+<div id="stage"></div>
+<p class="note">名詞・動詞・形容詞・副詞の58語。英→日と日→英がランダムに出ます。記録はこの端末のブラウザに保存されます。</p>
+</main>
+<script>
+(function(){
+var D=[
+["名詞","friend","友達"],["名詞","family","家族"],["名詞","library","図書館"],["名詞","country","国"],["名詞","station","駅"],["名詞","movie","映画"],["名詞","hour","時間"],["名詞","question","質問"],["名詞","season","季節"],["名詞","weather","天気"],["名詞","bread","パン"],["名詞","homework","宿題"],["名詞","science","科学"],["名詞","parent","親"],["名詞","singer","歌手"],["名詞","museum","博物館"],["名詞","classroom","教室"],["名詞","vacation","休暇"],["名詞","information","情報"],["名詞","language","言語"],
+["動詞","write","〜を書く"],["動詞","visit","〜を訪れる"],["動詞","work","働く"],["動詞","want","〜がほしい"],["動詞","clean","〜を掃除する"],["動詞","enjoy","〜を楽しむ"],["動詞","join","〜に加わる"],["動詞","dance","踊る"],["動詞","find","〜を見つける"],["動詞","teach","〜を教える"],["動詞","practice","〜を練習する"],["動詞","need","〜を必要とする"],["動詞","become","〜になる"],["動詞","give","〜を与える"],["動詞","carry","〜を運ぶ"],["動詞","finish","〜を終える"],["動詞","learn","〜を学ぶ"],["動詞","understand","〜を理解する"],["動詞","rain","雨が降る"],["動詞","forget","〜を忘れる"],
+["形容詞・副詞","busy","忙しい"],["形容詞・副詞","beautiful","美しい"],["形容詞・副詞","important","重要な"],["形容詞・副詞","popular","人気のある"],["形容詞・副詞","sad","悲しい"],["形容詞・副詞","exciting","わくわくさせる"],["形容詞・副詞","cloudy","くもっている"],["形容詞・副詞","favorite","お気に入りの"],["形容詞・副詞","tired","疲れた"],["形容詞・副詞","sick","病気の"],["形容詞・副詞","early","(時間が)早く"],["形容詞・副詞","usually","たいてい"],["形容詞・副詞","careful","注意深い"],["形容詞・副詞","sometimes","ときどき"],["形容詞・副詞","heavy","重い"],["形容詞・副詞","surprised","驚いた"],["形容詞・副詞","famous","有名な"],["形容詞・副詞","useful","役に立つ"]
+];
+var W=D.map(function(r,i){return{c:r[0],en:r[1],ja:r[2],i:i}});
+var R={friend:"フレンド",family:"ファミリー",library:"ライブラリー",country:"カントリー",station:"ステイション",movie:"ムーヴィー",hour:"アワー",question:"クエスチョン",season:"スィーズン",weather:"ウェザー",bread:"ブレッド",homework:"ホウムワーク",science:"サイエンス",parent:"ペアレント",singer:"スィンガー",museum:"ミュージアム",classroom:"クラスルーム",vacation:"ヴェイケイション",information:"インフォメイション",language:"ラングウィッジ",write:"ライト",visit:"ヴィズィット",work:"ワーク",want:"ウォント",clean:"クリーン",enjoy:"インジョイ",join:"ジョイン",dance:"ダンス",find:"ファインド",teach:"ティーチ",practice:"プラクティス",need:"ニード",become:"ビカム",give:"ギヴ",carry:"キャリー",finish:"フィニッシュ",learn:"ラーン",understand:"アンダスタンド",rain:"レイン",forget:"フォゲット",busy:"ビズィ",beautiful:"ビューティフル",important:"インポータント",popular:"パピュラー",sad:"サッド",exciting:"イクサイティング",cloudy:"クラウディ",favorite:"フェイヴァリット",tired:"タイアド",sick:"スィック",early:"アーリー",usually:"ユージュアリー",careful:"ケアフル",sometimes:"サムタイムズ",heavy:"ヘヴィ",surprised:"サプライズド",famous:"フェイマス",useful:"ユースフル"};
+var S={cat:"すべて",mode:"4択",dir:"ランダム",time:"なし"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("tango222")||"{}"))}catch(e){}
+var opts={cats:["cat",["すべて","名詞","動詞","形容詞・副詞"]],modes:["mode",["4択","カード"]],dirs:["dir",["ランダム","英→日","日→英"]],times:["time",["なし","3秒","5秒","10秒"]]};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var deck=[],pos=0,right=0,miss=[],cur=null,done=false,ch=[],timer=null,isRetry=false,saved=false;
+function drawOpts(){Object.keys(opts).forEach(function(id){var k=opts[id][0],list=opts[id][1],el=$(id);el.querySelectorAll(".chip").forEach(function(b){b.remove()});list.forEach(function(v){var b=document.createElement("button");b.className="chip";b.textContent=v;b.setAttribute("aria-pressed",S[k]===v);b.onclick=function(){S[k]=v;try{localStorage.setItem("tango222",JSON.stringify(S))}catch(e){}drawOpts();home()};el.appendChild(b)})})}
+function pool(){return W.filter(function(w){return S.cat==="すべて"||w.c===S.cat})}
+function secs(){return S.time==="なし"?0:parseInt(S.time,10)}
+function stopT(){if(timer){clearInterval(timer);timer=null}$("tbar").hidden=true}
+function startT(){stopT();var s=secs();if(!s)return;$("tbar").hidden=false;var f=$("tfill"),t0=Date.now();f.style.width="100%";timer=setInterval(function(){var left=s-(Date.now()-t0)/1000;if(left<=0){stopT();timeout();return}f.style.width=(left/s*100)+"%"},100)}
+function getLog(){try{return JSON.parse(localStorage.getItem("tango222log")||"[]")}catch(e){return[]}}
+function saveLog(r){try{var a=getLog();a.unshift(r);localStorage.setItem("tango222log",JSON.stringify(a.slice(0,50)))}catch(e){}}
+function histHTML(n){var all=getLog();if(!all.length)return'<p>まだ記録がありません。</p>';var best=0;all.forEach(function(x){best=Math.max(best,x.r/x.n)});return'<div>最高 '+Math.round(best*100)+'%</div><ul>'+all.slice(0,n).map(function(x,i){return'<li><b>'+(all.length-i)+'回目</b><span>'+x.r+' / '+x.n+' ('+Math.round(x.r/x.n*100)+'%)<br>'+esc(x.lab)+'</span></li>'}).join("")+'</ul>'}
+function home(){stopT();deck=[];pos=0;right=0;miss=[];done=false;var n=pool().length;$("prog").style.width="0";$("count").textContent=n+"問";$("score").textContent="";$("stage").innerHTML='<div class="res" style="text-align:center"><div class="big" style="font-size:34px">'+esc(S.cat)+'</div><div>'+n+'問 ・ '+esc(S.mode)+' ・ 制限時間 '+esc(S.time)+'</div></div><div class="act"><button class="btn o" id="go">スタート</button></div><div class="act"><button class="btn ghost" id="hbtn">記録を見る</button></div>';$("go").onclick=function(){start()};$("hbtn").onclick=showHist}
+function showHist(){stopT();$("stage").innerHTML='<div class="res"><div style="font-size:24px;font-weight:700">記録</div>'+histHTML(20)+'</div><div class="act"><button class="btn ghost" id="hclr">記録を消す</button><button class="btn" id="hback">もどる</button></div>';$("hback").onclick=function(){home()};$("hclr").onclick=function(){try{localStorage.removeItem("tango222log")}catch(e){}showHist()}}
+function start(list){isRetry=!!list;saved=false;deck=shuf(list||pool());pos=0;right=0;miss=[];next()}
+function pickDir(){return S.dir==="ランダム"?(Math.random()<.5?0:1):S.dir==="英→日"?0:1}
+function meta(){$("prog").style.width=(pos/deck.length*100)+"%";$("count").textContent=Math.min(pos+1,deck.length)+" / "+deck.length;$("score").textContent="正解 "+right}
+function setAns(){$("ans").innerHTML=(cur.r?'<div class="rd">'+esc(cur.r)+'</div>':'')+esc(cur.a)}
+function next(){stopT();if(pos>=deck.length)return result();var w=deck[pos],d=pickDir();done=false;meta();
+var q=d?w.ja:w.en,a=d?w.en:w.ja;cur={w:w,d:d,a:a,r:d?(R[w.en]||""):""};
+var h='<div class="card" id="card"><div class="tag"><span>'+(d?"日本語 → 英語":"英語 → 日本語")+'</span><span>'+esc(w.c)+'</span></div>'+(!d&&R[w.en]?'<div class="rd">'+esc(R[w.en])+'</div>':'')+'<div class="q">'+esc(q)+'</div>'+(d?'<div class="tap">'+esc(w.en[0])+' で始まる</div>':'')+'<div class="ans" id="ans"></div>';
+if(S.mode==="カード"){h+='<div class="tap" id="tap">カードをタップして答えを見る</div></div><div class="act" id="act"><button class="btn ghost" id="show">答えを見る</button></div>'}
+else{var texts=[];W.filter(function(x){return x.c===w.c}).forEach(function(x){var t=d?x.en:x.ja;if(t!==a&&texts.indexOf(t)<0)texts.push(t)});
+ch=shuf([a].concat(shuf(texts).slice(0,3)));
+h+='</div><div class="choices">'+ch.map(function(t,k){return'<button class="choice" data-k="'+k+'">'+esc(t)+'</button>'}).join("")+'</div><div class="act" id="act"></div>'}
+$("stage").innerHTML=h;
+if(S.mode==="カード"){$("card").onclick=reveal;$("show").onclick=reveal}
+else document.querySelectorAll(".choice").forEach(function(b){b.onclick=function(){choose(b)}});
+startT()}
+function reveal(){if(done)return;done=true;stopT();setAns();var t=$("tap");if(t)t.remove();
+$("act").innerHTML='<button class="btn x" id="ng">✕ まちがえた</button><button class="btn o" id="okb">○ 正解</button>';
+$("ng").onclick=function(){mark(false)};$("okb").onclick=function(){mark(true)}}
+function choose(b){if(done)return;done=true;stopT();var ok=ch[+b.dataset.k]===cur.a;
+document.querySelectorAll(".choice").forEach(function(x){if(ch[+x.dataset.k]===cur.a)x.classList.add("right");x.disabled=true});
+if(!ok)b.classList.add("wrong");if(ok)right++;else miss.push(cur.w);setAns();meta();
+$("act").innerHTML='<button class="btn" id="nx">次へ</button>';$("nx").onclick=function(){pos++;next()};$("nx").focus()}
+function timeout(){if(done)return;done=true;miss.push(cur.w);document.querySelectorAll(".choice").forEach(function(x){if(ch[+x.dataset.k]===cur.a)x.classList.add("right");x.disabled=true});setAns();var t=$("tap");if(t&&t.id==="tap")t.remove();$("act").innerHTML='<button class="btn x" id="nx">時間切れ — 次へ</button>';$("nx").onclick=function(){pos++;next()};$("nx").focus()}
+function mark(ok){if(ok)right++;else miss.push(cur.w);pos++;next()}
+function result(){if(!saved)saveLog({t:Date.now(),r:right,n:deck.length,lab:(isRetry?"間違い復習":S.cat)+" ・"+(S.time==="なし"?"制限なし":S.time)});saved=true;
+$("prog").style.width="100%";$("count").textContent=deck.length+" / "+deck.length;$("score").textContent="正解 "+right;
+var pct=Math.round(right/deck.length*100);
+var h='<div class="res"><div class="big">'+right+' / '+deck.length+'</div><div>正答率 '+pct+'%'+(miss.length?'':' — 全問正解!')+'</div>';
+if(miss.length)h+='<ul>'+miss.map(function(w){return'<li><b>'+esc(w.en)+'</b><span>'+esc(w.ja)+'</span></li>'}).join("")+'</ul>';
+h+='<div style="margin-top:14px;font-weight:700">これまでの記録</div>'+histHTML(5)+'</div><div class="act">'+(miss.length?'<button class="btn x" id="retry">間違えた'+miss.length+'語だけ</button>':'')+'<button class="btn" id="again">最初から</button></div>';
+$("stage").innerHTML=h;var m=miss.slice();if(m.length)$("retry").onclick=function(){start(m)};$("again").onclick=function(){home()}}
+document.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){if(S.mode==="カード"&&!done&&$("card")){e.preventDefault();reveal()}else if($("nx")){e.preventDefault();$("nx").click()}}});
+drawOpts();home();
+})();
+</script>
+</body>
+</html>
