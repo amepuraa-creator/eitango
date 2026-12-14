@@ -89,7 +89,7 @@ function meta(){$("prog").style.width=(pos/deck.length*100)+"%";$("count").textC
 function setAns(){$("ans").innerHTML=(cur.r?'<div class="rd">'+esc(cur.r)+'</div>':'')+esc(cur.a)}
 function next(){stopT();if(pos>=deck.length)return result();var w=deck[pos],d=pickDir();done=false;meta();
 var q=d?w.ja:w.en,a=d?w.en:w.ja;cur={w:w,d:d,a:a,r:d?(R[w.en]||""):""};
-var h='<div class="card" id="card"><div class="tag"><span>'+(d?"日本語 → 英語":"英語 → 日本語")+'</span><span>'+esc(w.c)+'</span></div>'+(!d&&R[w.en]?'<div class="rd">'+esc(R[w.en])+'</div>':'')+'<div class="q">'+esc(q)+'</div>'+(d?'<div class="tap">'+esc(w.en[0])+' で始まる</div>':'')+'<div class="ans" id="ans"></div>';
+var h='<div class="card" id="card"><div class="tag"><span>'+(d?"日本語 → 英語":"英語 → 日本語")+'</span><span>'+esc(w.c)+'</span></div>'+(!d&&R[w.en]?'<div class="rd">'+esc(R[w.en])+'</div>':'')+'<div class="q">'+esc(q)+'</div>'+(d&&S.mode==="カード"?'<div class="tap">'+esc(w.en[0])+' で始まる</div>':'')+'<div class="ans" id="ans"></div>';
 if(S.mode==="カード"){h+='<div class="tap" id="tap">カードをタップして答えを見る</div></div><div class="act" id="act"><button class="btn ghost" id="show">答えを見る</button></div>'}
 else{var texts=[];W.filter(function(x){return x.c===w.c}).forEach(function(x){var t=d?x.en:x.ja;if(t!==a&&texts.indexOf(t)<0)texts.push(t)});
 ch=shuf([a].concat(shuf(texts).slice(0,3)));
